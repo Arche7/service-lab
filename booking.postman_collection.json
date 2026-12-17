@@ -1,0 +1,295 @@
+{
+  "info": {
+    "name": "Service Lab · запись на ремонт",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "200 ok · Сервис запущен",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 available · До следующего заказа ровно час",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 1, \"start\": 600, \"duration\": 60}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"available\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 busy · Пересечение с заказом",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 1, \"start\": 630, \"duration\": 60}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(409));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"busy\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 lunch · Пересечение с обедом",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 1, \"start\": 750, \"duration\": 60}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(409));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"lunch\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 hours · За пределами смены",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 1, \"start\": 1050, \"duration\": 60}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(409));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"hours\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 step · Неверный шаг",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 1, \"start\": 615, \"duration\": 30}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(400));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"step\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 master · Неизвестный мастер",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 4, \"start\": 600, \"duration\": 60}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(404));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"master\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 fields · Неполный запрос",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(400));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"fields\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "415 media · Неверный тип содержимого",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"master\": 1, \"start\": 540, \"duration\": 30}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(415));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"media\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 json · Повреждённый JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(400));",
+              "pm.test(\"reason\", () => pm.expect(pm.response.json().reason).to.equal(\"json\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

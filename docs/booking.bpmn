@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="BookingModel" targetNamespace="https://github.com/Arche7/service-lab">
+  <bpmn:process id="check" isExecutable="false">
+    <bpmn:startEvent id="n0" name="Запрос">
+      <bpmn:outgoing>e0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="n1" name="Проверить поля и мастера">
+      <bpmn:incoming>e0</bpmn:incoming>
+      <bpmn:outgoing>e1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="n2" name="Ввод верен?">
+      <bpmn:incoming>e1</bpmn:incoming>
+      <bpmn:outgoing>e2</bpmn:outgoing>
+      <bpmn:outgoing>e3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="n3" name="Ошибка ввода">
+      <bpmn:incoming>e2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="n4" name="Сравнить интервалы">
+      <bpmn:incoming>e3</bpmn:incoming>
+      <bpmn:outgoing>e4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="n5" name="Есть конфликт?">
+      <bpmn:incoming>e4</bpmn:incoming>
+      <bpmn:outgoing>e5</bpmn:outgoing>
+      <bpmn:outgoing>e6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="n6" name="409. Занято">
+      <bpmn:incoming>e5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="n7" name="200. Свободно">
+      <bpmn:incoming>e6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="e0" sourceRef="n0" targetRef="n1" name="" />
+    <bpmn:sequenceFlow id="e1" sourceRef="n1" targetRef="n2" name="" />
+    <bpmn:sequenceFlow id="e2" sourceRef="n2" targetRef="n3" name="Нет" />
+    <bpmn:sequenceFlow id="e3" sourceRef="n2" targetRef="n4" name="Да" />
+    <bpmn:sequenceFlow id="e4" sourceRef="n4" targetRef="n5" name="" />
+    <bpmn:sequenceFlow id="e5" sourceRef="n5" targetRef="n6" name="Да" />
+    <bpmn:sequenceFlow id="e6" sourceRef="n5" targetRef="n7" name="Нет" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="check">
+      <bpmndi:BPMNShape id="s0" bpmnElement="n0">
+        <dc:Bounds x="30" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s1" bpmnElement="n1">
+        <dc:Bounds x="112" y="130" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s2" bpmnElement="n2">
+        <dc:Bounds x="300" y="145" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="272" y="107" width="106" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s3" bpmnElement="n3">
+        <dc:Bounds x="307" y="322" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s4" bpmnElement="n4">
+        <dc:Bounds x="420" y="130" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s5" bpmnElement="n5">
+        <dc:Bounds x="610" y="145" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="582" y="107" width="106" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s6" bpmnElement="n6">
+        <dc:Bounds x="617" y="322" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s7" bpmnElement="n7">
+        <dc:Bounds x="750" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge0" bpmnElement="e0">
+        <di:waypoint x="66" y="170" />
+        <di:waypoint x="112" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge1" bpmnElement="e1">
+        <di:waypoint x="242" y="170" />
+        <di:waypoint x="300" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge2" bpmnElement="e2">
+        <di:waypoint x="325" y="195" />
+        <di:waypoint x="325" y="322" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge3" bpmnElement="e3">
+        <di:waypoint x="350" y="170" />
+        <di:waypoint x="420" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge4" bpmnElement="e4">
+        <di:waypoint x="550" y="170" />
+        <di:waypoint x="610" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge5" bpmnElement="e5">
+        <di:waypoint x="635" y="195" />
+        <di:waypoint x="635" y="322" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge6" bpmnElement="e6">
+        <di:waypoint x="660" y="170" />
+        <di:waypoint x="750" y="170" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
